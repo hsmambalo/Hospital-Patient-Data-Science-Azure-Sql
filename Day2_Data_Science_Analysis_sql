@@ -1,0 +1,38 @@
+-- DAY 2 - DATA SCIENCE ANALYSIS
+
+-- 1. Length of Stay per patient
+SELECT 
+    p.FullName,
+    a.Diagnosis,
+    a.Ward,
+    DATEDIFF(DAY, a.AdmissionDate, a.DischargeDate) AS DaysInHospital
+FROM Admissions a
+JOIN Patients p ON a.PatientID = p.PatientID;
+
+-- 2. Average stay per Ward
+SELECT 
+    Ward,
+    AVG(DATEDIFF(DAY, AdmissionDate, DischargeDate)) AS AvgDays
+FROM Admissions
+GROUP BY Ward;
+
+-- 3. Readmissions - Who came back?
+SELECT 
+    p.FullName,
+    p.Age,
+    COUNT(a.AdmissionID) AS TimesAdmitted
+FROM Patients p
+JOIN Admissions a ON p.PatientID = a.PatientID
+GROUP BY p.FullName, p.Age
+HAVING COUNT(a.AdmissionID) > 1;
+
+-- 4. Prediction Rule - Risk Level
+SELECT 
+    FullName,
+    Age,
+    CASE 
+        WHEN Age > 60 THEN 'High Risk - Old'
+        WHEN Age BETWEEN 40 AND 60 THEN 'Medium Risk'
+        ELSE 'Low Risk'
+    END AS RiskLevel
+FROM Patients;
