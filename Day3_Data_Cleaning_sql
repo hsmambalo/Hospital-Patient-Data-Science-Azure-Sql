@@ -1,0 +1,51 @@
+-- DAY 3 - DATA CLEANING + FINAL REPORT
+
+-- Messy data
+INSERT INTO Patients VALUES (6, '  maria dube ', 68, 'female', 'kraaipan');
+INSERT INTO Admissions VALUES (107, 2, 'Medical', 'diabetes', '2026-11-25', NULL);
+INSERT INTO Admissions VALUES (108, 3, 'medical', 'Hypertension', '2026-11-26', '2026-11-28');
+
+-- Find duplicates
+SELECT PatientID, FullName, Town FROM Patients;
+
+-- Clean names
+SELECT 
+    PatientID,
+    TRIM(UPPER(FullName)) AS CleanName,
+    UPPER(Town) AS CleanTown,
+    UPPER(Gender) AS CleanGender
+FROM Patients;
+
+-- Find missing DischargeDate
+SELECT * FROM Admissions WHERE DischargeDate IS NULL;
+
+-- Clean Ward + Diagnosis
+SELECT 
+    AdmissionID,
+    UPPER(TRIM(Ward)) AS CleanWard,
+    UPPER(TRIM(Diagnosis)) AS CleanDiagnosis
+FROM Admissions;
+
+-- Fix missing date
+UPDATE Admissions 
+SET DischargeDate = '2026-11-28' 
+WHERE AdmissionID = 107;
+
+-- Remove duplicate
+DELETE FROM Patients WHERE PatientID = 6;
+
+-- FINAL REPORT
+SELECT 
+    p.FullName,
+    p.Age,
+    a.Ward,
+    a.Diagnosis,
+    DATEDIFF(DAY, a.AdmissionDate, a.DischargeDate) AS DaysStayed,
+    CASE 
+        WHEN p.Age > 60 AND UPPER(a.Diagnosis) = 'DIABETES' THEN 'HIGH RISK - Follow Up'
+        WHEN p.Age > 60 THEN 'HIGH RISK - Old'
+        ELSE 'LOW RISK'
+    END AS RiskLevel
+FROM Admissions a
+JOIN Patients p ON a.PatientID = p.PatientID
+ORDER BY DaysStayed DESC;
